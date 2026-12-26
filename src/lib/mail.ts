@@ -1,5 +1,5 @@
 /**
- * Mail versturen via SMTP (mailbox van de klant) of Brevo, afhankelijk van site.form.provider.
+ * Mail versturen via SMTP (mailbox van de klant) Brevo of Formspark, afhankelijk van site.form.provider.
  * Beide verbindingen zijn versleuteld: SMTP via TLS (poort 465) of STARTTLS (587), Brevo via HTTPS.
  */
 import { WorkerMailer } from 'worker-mailer';
@@ -10,6 +10,8 @@ export type Mail = {
   html: string;
   text: string;
   replyTo: { email: string; name: string };
+  /** Ingevulde velden, voor diensten die zelf de mail opmaken (Formspark) */
+  velden: Record<string, string>;
 };
 
 export type MailSecrets = { SMTP_PASSWORD?: string; BREVO_API_KEY?: string };
@@ -42,6 +44,18 @@ export async function sendMail(mail: Mail, secrets: MailSecrets): Promise<void> 
         text: mail.text,
       },
     );
+    return;
+  }
+
+  if (form.provider === 'formspark') {
+    if (!form.formsparkId) throw new MailConfigError('formsparkId ontbreekt in site.config.ts');
+    const res = await fetch(`https://submit-form.com/${form.formsparkId}`, {
+      method: 'POST',
+      // Formspark controleert de toegelaten domeinen aan de hand van Origin
+      headers: { 'content-type': 'application/json', accept: 'application/json', origin: site.url },
+      body: JSON.stringify({ ...mail.velden, _email: { subject: mail.subject, from: site.name } }),
+    });
+    if (!res.ok) throw new Error(`Formspark ${res.status}: ${await res.text()}`);
     return;
   }
 

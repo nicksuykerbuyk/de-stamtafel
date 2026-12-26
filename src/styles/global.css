@@ -7,6 +7,7 @@
 /* Reset */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
+[hidden] { display: none !important; }
 /* De reset hierboven haalt de standaard-centrering van <dialog> weg: terugzetten. */
 dialog { margin: auto; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 1rem); }
@@ -34,12 +35,12 @@ h1, h2, h3, h4 {
   line-height: var(--line-height-heading);
   text-wrap: balance;
 }
-h1 { font-size: var(--text-xxl); }
+h1 { font-size: var(--text-hero); }
 h2 { font-size: var(--text-xl); }
 h3 { font-size: var(--text-l); }
 p { text-wrap: pretty; }
 a { color: var(--color-primary); text-underline-offset: 0.15em; }
-a:hover { color: var(--color-accent); }
+a:hover { color: var(--color-hover); }
 
 /* Lopende tekst uit markdown of een CMS */
 .prose > * + * { margin-top: 1em; }
@@ -55,20 +56,24 @@ a:hover { color: var(--color-accent); }
 .section--primary { background: var(--color-primary); color: var(--color-primary-contrast); }
 .section--primary a { color: inherit; }
 .stack > * + * { margin-top: var(--stack-space, var(--space-m)); }
-.eyebrow { font-size: var(--text-s); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
+.eyebrow { font-weight: 600; }
+.kop { max-width: 34rem; margin-inline: auto; margin-bottom: var(--space-l); text-align: center; }
+.kop > * + * { margin-top: var(--space-s); }
 
 /* Knoppen */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
   padding: 0.8em 1.5em;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-button);
-  font-weight: 600; line-height: 1.2; text-decoration: none;
+  font-weight: 400; letter-spacing: 0.02em; line-height: 1.2; text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .btn--primary { background: var(--color-accent); color: var(--color-accent-contrast); }
-.btn--primary:hover { background: color-mix(in srgb, var(--color-accent) 85%, black); color: var(--color-accent-contrast); }
+.btn--primary:hover { background: var(--color-hover); color: var(--color-accent-contrast); }
+.btn--wit { background: var(--color-bg); color: var(--color-text); }
+.btn--wit:hover { background: var(--color-hover); color: var(--color-accent-contrast); }
 .btn--outline { border-color: currentColor; color: inherit; background: transparent; }
 .btn--outline:hover { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-contrast); }
 

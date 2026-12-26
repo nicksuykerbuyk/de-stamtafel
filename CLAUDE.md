@@ -20,7 +20,7 @@ Dit is de Astro-starter van Billie Branding (of een klantsite die ervan afgeleid
 ## Techniek
 
 - Astro (static) + `@astrojs/cloudflare`. Alle pagina's worden vooraf gebouwd; alleen `src/pages/api/contact.ts` draait als Worker (`prerender = false`).
-- Mail via `src/lib/mail.ts`: `smtp` (mailbox van de klant, worker-mailer) of `brevo`, gekozen in `site.form.provider`.
+- Mail via `src/lib/mail.ts`: `smtp` (mailbox van de klant, worker-mailer), `brevo` of `formspark` (alleen een formulier-ID nodig, geen DNS of mailbox), gekozen in `site.form.provider`.
 - Secrets (`TURNSTILE_SECRET_KEY`, `SMTP_PASSWORD` of `BREVO_API_KEY`) staan als Secret in Cloudflare, nooit in de repo.
 - Publiceren gebeurt via de Cloudflare Worker die aan de repo gekoppeld is: elke push naar `main` gaat live, andere branches krijgen een previewlink.
 - Controleer na wijzigingen altijd met `npm run check` en `npm run build`.
@@ -38,3 +38,10 @@ Een screenshot is geen test. Klik alles echt aan op de preview (workers.dev), op
 Pas daarna "klaar" melden, en zeggen wat niet getest kon worden.
 
 **Automatische klikronde:** `tests/klikronde.spec.ts` draait na elke push naar `main` op GitHub (desktop + gsm) en mailt bij een fout. Lokaal: `KLIKRONDE_URL=<adres> npm run klikronde`. Vul `previewUrl` in `site.config.ts` in zolang de site niet live is. Ze vervangt de handmatige ronde niet: ze vangt technische fouten (dode links, knoppen die niets doen, lightbox, formuliercontrole, kapotte foto's, JavaScript-fouten), niet of iets logisch is voor een bezoeker.
+
+## Deze site (De Stamtafel)
+
+- Events: `src/content/events/*.md`. Komend of afgelopen volgt uit de datum, ook in de browser (`data-tot` / `data-vanaf` in `BaseLayout.astro`).
+- Overige aanpasbare inhoud: `src/data/*.yml`. Velden voor Pages CMS: `.pages.yml` (samen met `src/content.config.ts` aanpassen).
+- Formulieren: velden in `src/lib/formulieren.ts`, weergave in `Formulier.astro`.
+- Foto's van de oude site: `node scripts/haal-fotos.mjs` (de grijze vlakken zijn plaatshouders).

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Formulier from '../components/Formulier.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import wijn from '../assets/paginas/wijnglas.jpg';
+const { contact } = site;
+const gegevens = [
+  { icon: 'plek', kleur: 'blauw', titel: 'Adres', tekst: `${contact.address.street}, ${contact.address.postalCode} ${contact.address.city}` },
+  { icon: 'telefoon', kleur: 'roze', titel: 'Telefoon', tekst: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, '')}` },
+  { icon: 'mail', kleur: 'olijf', titel: 'E-mail', tekst: contact.email, href: `mailto:${contact.email}` },
+  { icon: 'zaak', kleur: 'blauw', titel: 'BTW-nummer', tekst: contact.vat },
+] as { icon: 'plek' | 'telefoon' | 'mail' | 'zaak'; kleur: string; titel: string; tekst: string; href?: string }[];
+---
+
+<BaseLayout fullTitle="Contact | De Stamtafel — netwerkclub Essen en omgeving" description="Vraag, idee of interesse om lid te worden? Neem contact op met De Stamtafel — voor ondernemers in Essen, Kalmthout en de ruimere regio.">
+  <PageHero title="Neem contact op" image={wijn}>
+    <p>Vind je tussen de <a href="/lid-worden/#faq">veelgestelde vragen</a> geen antwoord? Geen enkel probleem! Stuur ons een berichtje en we nemen snel contact met je op.</p>
+    <a slot="knoppen" class="btn btn--primary" href="/lid-worden/">Ik wil lid worden</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="container contact">
+      <div class="stack">
+        <h2>Neem contact op</h2>
+        <p>Wil je graag met ons samenwerken? Dat kan natuurlijk ook. Stuur een berichtje en we bekijken de mogelijkheden.</p>
+        <ul class="gegevens">
+          {gegevens.map((g) => (
+            <li>
+              <span class="gegevens__icon" style={`background: var(--color-${g.kleur})`}><Icon naam={g.icon} maat="1.6em" /></span>
+              <div><h3>{g.titel}</h3><p>{g.href ? <a href={g.href}>{g.tekst}</a> : g.tekst}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="contact__vak stack">
+        <h2>Stuur een bericht</h2>
+        <Formulier type="contact" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); align-items: start; }
+  .contact__vak { background: var(--color-creme); padding: var(--space-m); border-radius: var(--radius-l); }
+  .gegevens { list-style: none; padding: 0; display: grid; gap: var(--space-m); }
+  .gegevens li { display: flex; align-items: center; gap: var(--space-s); }
+  .gegevens__icon { display: grid; place-items: center; flex: none; width: 3.75rem; height: 3.75rem; border-radius: var(--radius-m); }
+  .gegevens a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+  .gegevens a:hover { color: var(--color-primary); }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+</style>

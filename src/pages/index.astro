@@ -1,20 +1,105 @@
 ---
-/**
- * Homepage: wordt per klant volledig zelf gebouwd.
- * Dit is enkel een tijdelijke plaatshouder zodat de starter bouwt.
- */
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ContactBlock from '../components/sections/ContactBlock.astro';
+import EventKaarten from '../components/EventKaarten.astro';
+import Formulier from '../components/Formulier.astro';
+import hero from '../assets/paginas/home-hero.jpg';
+import locaties from '../assets/paginas/home-locaties.jpg';
+import sprekers from '../assets/paginas/home-sprekers.jpg';
+import hapjes from '../assets/paginas/home-hapjes.jpg';
+
+const blokken = [
+  { titel: 'Boeiende locaties', kleur: 'groen', foto: locaties, alt: 'Groep gasten tussen de velden tijdens De Stamtafel x Kempengoud', tekst: 'We zoeken steeds lokale ondernemers om mee samen te werken. Zo kom jij op plekken waar je anders niet zou geraken en krijg jij een unieke kijk achter de schermen.' },
+  { titel: 'Interessante sprekers', kleur: 'zand', foto: sprekers, alt: 'Spreker vertelt in het veld tijdens De Stamtafel x Kempengoud', tekst: 'Elk event zorgen we voor een boeiende spreker of activiteit die een boost kan zijn voor jou en je bedrijf.' },
+  { titel: 'Lokale hapjes en drankjes inbegrepen', kleur: 'petrol', foto: hapjes, alt: 'Gasten met een drankje tijdens De Stamtafel x Kempengoud', tekst: 'Wij zorgen voor de hapjes en de drankjes zodanig dat jij je enkel moet focussen op babbeltjes slaan.' },
+];
 ---
 
-<BaseLayout noindex>
-  <section class="section">
-    <div class="container container--narrow stack">
-      <p class="eyebrow">Billie Branding starter</p>
-      <h1>Hier komt de homepage</h1>
-      <p>Deze pagina wordt per klant op maat gebouwd.</p>
+<BaseLayout fullTitle="De Stamtafel - Laagdrempelig netwerken in / rond Essen" description="Bij De Stamtafel pakken we netwerken anders aan! Geen stijve bedoeling of verplichte aanwezigheden. Wel gezellig en laagdrempelig.">
+  <section class="section section--alt">
+    <div class="container start">
+      <div class="start__kaart stack" style="--stack-space: var(--space-s)">
+        <p class="eyebrow">Netwerken zoals het zou moeten zijn</p>
+        <h1>De Stamtafel</h1>
+        <p>Jouw a-typische netwerkgroep om mede-ondernemers op een laagdrempelige en gezellige manier te ontmoeten. Gecombineerd met interessante sprekers, locaties in de Noorderkempen waar je anders niet komt en in de hand een heerlijk hapje &amp; drankje. Dat is De Stamtafel. Dat is netwerken met smaak. Tot snel!</p>
+        <div class="start__knoppen">
+          <a class="btn btn--primary" href="/lid-worden/">Lid worden</a>
+          <a class="btn btn--outline" href="/events/">Events</a>
+        </div>
+      </div>
+      <Picture src={hero} alt="Sfeervolle tent met lichtjes tijdens De Stamtafel x Kempengoud" widths={[480, 800, 1200, 1600]} sizes="(max-width: 900px) 100vw, 800px" formats={['avif', 'webp']} loading="eager" fetchpriority="high" class="start__foto" />
     </div>
   </section>
 
-  <ContactBlock />
+  <section class="section">
+    <div class="container">
+      <div class="reken">
+        <div class="stack" style="--stack-space: var(--space-xs)">
+          <p class="eyebrow">Wat doen wij?</p>
+          <h2>Waar kan je op rekenen?</h2>
+        </div>
+        <p>Geen stijve bedoening, maar heerlijk ontspannen netwerken. We combineren steeds business met pleasure. Zo kan jij genieten van een avondje weg, en je krijgt er op deze manier ook nog eens tal van interessante relaties bij.</p>
+      </div>
+      <ul class="blokken">
+        {blokken.map((b) => (
+          <li>
+            <div class="blok" style={`background: var(--color-${b.kleur})`}>
+              <h3>{b.titel}</h3>
+              <p>{b.tekst}</p>
+            </div>
+            <Picture src={b.foto} alt={b.alt} widths={[400, 640, 900]} sizes="(max-width: 700px) 100vw, 450px" formats={['avif', 'webp']} class="blok__foto" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="kop">
+        <p class="eyebrow">EVENTS</p>
+        <h2>Onze volgende evenementen</h2>
+        <p>Ontdek onderaan alle toekomstige events. Als lid van De Stamtafel dien je je enkel te registreren. Kom je graag langs maar ben je geen lid? Dan kan je éénmalige toegang aankopen.</p>
+      </div>
+      <EventKaarten soort="komend" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container nieuws">
+      <h2>Wil je meer te weten komen, of als eerste op de hoogte zijn van events? Registreer je dan hier.</h2>
+      <Formulier type="nieuwsbrief" />
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .start { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; }
+  .start__kaart { grid-column: 1 / 7; grid-row: 1; z-index: 1; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-l); padding: var(--space-l); }
+  .start :global(picture) { grid-column: 5 / -1; grid-row: 1; }
+  .start :global(.start__foto) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-l); }
+  .start__knoppen { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+  .start__knoppen .btn { min-width: 11rem; }
+  @media (max-width: 900px) {
+    .start { display: block; }
+    .start__kaart { position: relative; margin: 0 var(--space-xs) -3rem; }
+    .start__knoppen .btn { flex: 1; min-width: 7rem; padding-inline: 0.75em; white-space: nowrap; }
+  }
+  .reken { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); align-items: center; margin-bottom: var(--space-l); }
+  .blokken { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); }
+  .blokken li { display: flex; flex-direction: column; gap: var(--space-s); }
+  .blokken :global(picture) { display: block; }
+  .blok { aspect-ratio: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-s); padding: var(--space-m); border-radius: var(--radius-l); }
+  .blokken :global(.blok__foto) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-l); }
+  /* Zoals op de vorige site: foto en kleurvlak wisselen af */
+  .blokken li:nth-child(odd) .blok { order: 2; }
+  @media (max-width: 960px) { .blok { aspect-ratio: auto; min-height: 16rem; } }
+  @media (max-width: 700px) {
+    .reken, .blokken { grid-template-columns: minmax(0, 1fr); }
+    .blok { min-height: 0; order: 2; }
+    .blokken :global(.blok__foto) { aspect-ratio: 4 / 3; }
+  }
+  .nieuws { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); align-items: center; }
+  .nieuws h2 { color: var(--color-primary); }
+  @media (max-width: 860px) { .nieuws { grid-template-columns: 1fr; } }
+</style>

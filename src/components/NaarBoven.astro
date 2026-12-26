@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+---
+<a class="naar-boven" href="#main" aria-label="Naar boven"><Icon naam="omhoog" maat="1.4em" /></a>
+<script>
+  const knop = document.querySelector<HTMLElement>('.naar-boven');
+  const werkBij = () => knop?.classList.toggle('is-zichtbaar', scrollY > innerHeight);
+  addEventListener('scroll', werkBij, { passive: true });
+  werkBij();
+</script>
+<style>
+  .naar-boven {
+    position: fixed; right: var(--space-s); bottom: var(--space-s); z-index: 40;
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    background: var(--color-primary); color: var(--color-primary-contrast); border-radius: var(--radius-m);
+    opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s, background-color 0.2s;
+  }
+  .naar-boven:hover { background: var(--color-hover); color: var(--color-primary-contrast); }
+  .naar-boven.is-zichtbaar { opacity: 1; visibility: visible; }
+</style>

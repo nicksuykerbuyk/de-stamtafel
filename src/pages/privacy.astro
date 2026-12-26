@@ -20,12 +20,14 @@ const updated = new Date(privacy.updated).toLocaleDateString('nl-BE', { day: 'nu
 const processors = [
   {
     name: 'Cloudflare, Inc.',
-    purpose: 'hosting van de website, beveiliging, anonieme bezoekersstatistieken zonder cookies (Cloudflare Web Analytics) en spambescherming van het contactformulier (Cloudflare Turnstile)',
+    purpose: 'hosting van de website, beveiliging, anonieme bezoekersstatistieken zonder cookies (Cloudflare Web Analytics) en spambescherming van de formulieren (Cloudflare Turnstile)',
     url: 'https://www.cloudflare.com/privacypolicy/',
   },
-  ...(form.provider === 'brevo'
+  ...(form.provider === 'formspark'
+    ? [{ name: 'Formspark (Trampoline Software, België)', purpose: 'ontvangen, bewaren en doorsturen van berichten en aanmeldingen via de formulieren', url: 'https://formspark.io/legal/privacy-policy/' }]
+    : form.provider === 'brevo'
     ? [{ name: 'Brevo (Sendinblue SAS, Frankrijk)', purpose: 'doorsturen van berichten via het contactformulier', url: 'https://www.brevo.com/legal/privacypolicy/' }]
-    : [{ name: form.smtp.providerName || 'onze e-mailprovider', purpose: 'ontvangen en bewaren van berichten via het contactformulier', url: '' }]),
+    : [{ name: form.smtp.providerName || 'onze e-mailprovider', purpose: 'ontvangen en bewaren van berichten via de formulieren', url: '' }]),
   ...consentProcessors,
   ...privacy.extraProcessors,
 ];
@@ -45,15 +47,20 @@ const processors = [
       </p>
 
       <h2>Welke gegevens verwerken we en waarom?</h2>
-      <h3>Contactformulier</h3>
+      <h3>Formulieren</h3>
       <p>
-        Als je het contactformulier invult, ontvangen we je naam, e-mailadres, je bericht en, als je dat invult,
-        je telefoonnummer. We gebruiken die gegevens alleen om je vraag te beantwoorden en op te volgen.
-        Dit gebeurt op basis van je toestemming en, als je vraag over onze diensten gaat, om op je verzoek
-        stappen te zetten vóór een eventuele overeenkomst.
+        Via het contactformulier ontvangen we je naam, e-mailadres en je bericht. Meld je je aan voor een event of
+        word je lid, dan ontvangen we je naam, e-mailadres, bedrijfsnaam, BTW-nummer en hoe je wilt deelnemen, voor zover
+        je dat invult. Schrijf je je in voor de nieuwsbrief, dan ontvangen we je e-mailadres.
       </p>
       <p>
-        De website zelf slaat je bericht niet op: het wordt rechtstreeks als e-mail naar ons doorgestuurd.
+        We gebruiken die gegevens om je vraag te beantwoorden, je aanmelding of lidmaatschap te regelen en te factureren
+        (uitvoering van de overeenkomst of stappen op jouw verzoek daarvoor), en om je de nieuwsbrief te sturen
+        (jouw toestemming, die je altijd kunt intrekken).
+      </p>
+      <p>
+        De website zelf slaat niets op: je gegevens gaan rechtstreeks naar
+        {form.provider === 'formspark' ? ' onze formulierdienst Formspark, die ze bewaart en naar ons doorstuurt.' : ' onze mailbox.'}
         We bewaren berichten {privacy.retention}.
       </p>
       <h3>Spambescherming</h3>

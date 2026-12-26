@@ -3,3 +3,23 @@
 # Voorbeelden:
 # /diensten/schilderwerken-binnen/ /schilderwerken/ 301
 # /contact-2/ /#contact 301
+/evetns/ /events/ 301
+/evetns /events/ 301
+/event/ /events/ 301
+/event /events/ 301
+/home/ / 301
+/over-ons/ /over/ 301
+/event/open-koffie /event/koffie-op-het-kruispunt/ 301
+/event/open-koffie/ /event/koffie-op-het-kruispunt/ 301
+/event/save-the-date-16-september-2027 /event/de-stamtafel-x-relay-sports/ 301
+/event/save-the-date-16-september-2027/ /event/de-stamtafel-x-relay-sports/ 301
+/event/371 /event/save-the-date-9-december-2027/ 301
+/event/371/ /event/save-the-date-9-december-2027/ 301
+/event/370 /event/de-stamtafel-x-relay-sports/ 301
+/event/370/ /event/de-stamtafel-x-relay-sports/ 301
+/event/coming-soon /event/de-stamtafel-x-van-oevelen/ 301
+/event/coming-soon/ /event/de-stamtafel-x-van-oevelen/ 301
+/wp-content/uploads/Privacybeleid-Privacy-Policy-1.pdf /privacy/ 301
+/wp-content/uploads/Cookiebeleid-Cookie-Policy-1.pdf /privacy/ 301
+/sitemaps.xml /sitemap-index.xml 301
+/azanix-* / 301

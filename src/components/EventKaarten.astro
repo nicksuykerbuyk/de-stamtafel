@@ -1,0 +1,61 @@
+---
+/**
+ * Rooster met events. Komend en afgelopen worden allebei volledig gebouwd en in de browser juist gezet
+ * (data-tot / data-vanaf in BaseLayout), zodat een event vanzelf verhuist zonder nieuwe publicatie.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { alleEvents, isoDatum, isVoorbij, toonDatum } from '../lib/events';
+import { opmaak } from '../lib/tekst';
+interface Props { soort: 'komend' | 'afgelopen' }
+const { soort } = Astro.props;
+const alle = await alleEvents();
+const komend = soort === 'komend';
+// Wat al voorbij is, wordt nooit meer komend: die laten we meteen weg.
+const events = komend ? alle.filter((e) => !isVoorbij(e.data.datum)) : [...alle].reverse();
+---
+<ul class="events">
+  {events.map(({ id, data }) => {
+    const iso = isoDatum(data.datum);
+    const href = `/event/${id}/`;
+    return (
+      <li class="kaart" data-tot={komend ? iso : undefined} data-vanaf={komend ? undefined : iso} hidden={!komend && !isVoorbij(data.datum)}>
+        <div class="kaart__beeld">
+          <Picture src={data.foto} alt={data.fotoAlt} widths={[400, 640, 900]} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" formats={['avif', 'webp']} />
+          <div class="kaart__badges">
+            <time class="badge" datetime={iso}>{toonDatum(data.datum)}</time>
+            {data.openbaar && <span class="badge badge--openbaar">Openbaar event!</span>}
+          </div>
+        </div>
+        <div class="kaart__tekst">
+          <p class="kaart__plek">{data.locatie}</p>
+          <h3><a href={href}>{data.title}</a></h3>
+          <p class="kaart__kort" set:html={opmaak(data.kort)} />
+          <p class="kaart__meer" aria-hidden="true">Meer lezen <Icon naam="pijl" /></p>
+        </div>
+      </li>
+    );
+  })}
+</ul>
+<style>
+  .events { list-style: none; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1000px) { .events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .events { grid-template-columns: 1fr; } }
+  .kaart { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-m); overflow: hidden; }
+  .kaart__beeld { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+  .kaart__beeld :global(picture) { display: block; height: 100%; }
+  .kaart__beeld :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .kaart:hover .kaart__beeld :global(img) { transform: scale(1.04); }
+  .kaart__badges { position: absolute; top: var(--space-s); right: var(--space-s); display: grid; justify-items: end; gap: var(--space-xs); }
+  .badge { background: var(--color-primary); color: var(--color-primary-contrast); padding: 0.4em 0.9em; border-radius: var(--radius-s); font-size: var(--text-s); }
+  .badge--openbaar { background: var(--color-openbaar); }
+  .kaart__tekst { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); padding: var(--space-m); }
+  .kaart__plek { background: var(--color-bg-alt); padding: 0.3em 0.8em; border-radius: var(--radius-s); font-size: var(--text-s); }
+  .kaart h3 a { color: inherit; text-decoration: none; }
+  .kaart h3 a::after { content: ''; position: absolute; inset: 0; }
+  .kaart h3 a:hover { color: var(--color-primary); }
+  .kaart__kort { font-size: var(--text-s); }
+  .kaart__meer { margin-top: auto; padding-top: var(--space-xs); display: flex; align-items: center; gap: 0.6em; }
+  .kaart__meer :global(svg) { color: var(--color-primary); transition: transform 0.2s; }
+  .kaart:hover .kaart__meer :global(svg) { transform: translateX(4px); }
+</style>

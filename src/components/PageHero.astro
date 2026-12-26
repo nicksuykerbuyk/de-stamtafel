@@ -1,0 +1,28 @@
+---
+/** Grote kop met donkere foto, zoals op alle binnenpagina's. */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { title: string; image: ImageMetadata; midden?: boolean; positie?: string }
+const { title, image, midden = false, positie = 'center' } = Astro.props;
+---
+<section class="hero">
+  <Picture src={image} alt="" widths={[640, 1024, 1600, 2200]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+  <div class:list={['container', 'hero__tekst', { 'hero__tekst--midden': midden }]}>
+    <h1>{title}</h1>
+    <div class="hero__intro stack" style="--stack-space: var(--space-s)"><slot /></div>
+    <div class="hero__knoppen"><slot name="knoppen" /></div>
+  </div>
+</section>
+<style define:vars={{ positie }}>
+  .hero { position: relative; display: grid; align-items: center; min-height: min(70vh, 40rem); padding-block: var(--space-xl); color: var(--color-primary-contrast); background: var(--color-text); isolation: isolate; }
+  .hero > :global(picture), .hero > :global(picture img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--positie); z-index: -2; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: var(--color-overlay); z-index: -1; }
+  .hero__tekst { display: grid; gap: var(--space-s); }
+  .hero__intro { max-width: 50rem; }
+  .hero__intro :global(a) { color: inherit; }
+  .hero__knoppen { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+  .hero__knoppen:empty { display: none; }
+  .hero__tekst--midden { justify-items: center; text-align: center; }
+  .hero__tekst--midden .hero__intro { max-width: 38rem; }
+  .hero__tekst--midden .hero__knoppen { justify-content: center; }
+</style>

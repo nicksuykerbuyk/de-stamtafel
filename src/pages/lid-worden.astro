@@ -1,0 +1,175 @@
+---
+import { Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Formulier from '../components/Formulier.astro';
+import Icon from '../components/Icon.astro';
+import { alineas, kaal, opmaak } from '../lib/tekst';
+import wijn from '../assets/paginas/wijnglas.jpg';
+import foto1 from '../assets/paginas/netwerkmoment-3.jpg';
+import foto2 from '../assets/paginas/netwerkmoment-1.jpg';
+import foto3 from '../assets/paginas/netwerkmoment-4.jpg';
+
+const lidgeld = (await getEntry('lidgeld', 'lidgeld'))!.data;
+const { reviews } = (await getEntry('reviews', 'reviews'))!.data;
+const { vragen } = (await getEntry('faq', 'faq'))!.data;
+
+const troeven = [
+  { icon: 'mensen', titel: 'Netwerken', tekst: 'Laagdrempelig netwerken en interessante mensen ontmoeten' },
+  { icon: 'bestek', titel: 'Eten & drinken', tekst: 'Uiteraard voorzien we steeds een hapje en een drankje' },
+  { icon: 'micro', titel: 'Boeiende sprekers', tekst: 'We voorzien telkens een gastspreker of een interessante rondleiding' },
+  { icon: 'plek', titel: 'Unieke locatie', tekst: 'Regelmatig kiezen we een unieke locatie waar je anders niet komt' },
+] as const;
+const event = [
+  ['Deelname aan één netwerkevent', true],
+  ['Een leuke avond met interessante gasten', true],
+  ['Aanwezigheidslijsten', false],
+  ['Mooie kortingen bij onze partners', false],
+  ['Exclusieve toegang tot geheime events', false],
+] as const;
+const lid = ['Deelname aan vier events per jaar', 'Speciale korting op 1-2 extra events', 'Aanwezigheidslijsten', 'Mooie kortingen bij onze partners', 'Exclusieve toegang tot geheime events'];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: vragen.map((v) => ({ '@type': 'Question', name: v.vraag, acceptedAnswer: { '@type': 'Answer', text: kaal(v.antwoord) } })),
+};
+---
+
+<BaseLayout fullTitle="Lid worden | De Stamtafel — netwerkclub voor de regio Essen" description="Word lid van De Stamtafel en bouw op een ontspannen manier aan een netwerk dat er echt toe doet. Voor ondernemers uit Essen, Kalmthout en omstreken." schema={schema}>
+  <PageHero title="Informatie & lid worden" image={wijn} midden>
+    <p>Heb je vragen? Lees deze pagina voor meer informatie, of stuur ons een berichtje via het <a href="/contact/">contactformulier</a>.</p>
+    <Fragment slot="knoppen">
+      <a class="btn btn--primary" href="#lid-worden">Lid worden</a>
+      <a class="btn btn--wit" href="#faq">Veelgestelde vragen</a>
+    </Fragment>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="kop">
+        <h2>Waarom kiezen voor De Stamtafel</h2>
+        <p>De Stamtafel combineert nuttig netwerken met plezier en gezelligheid.</p>
+      </div>
+      <ul class="troeven">
+        {troeven.map((t) => (
+          <li>
+            <Icon naam={t.icon} maat="2.5rem" />
+            <div><h3>{t.titel}</h3><p>{t.tekst}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section prijzen-sectie">
+    <div class="container prijzen">
+      <div class="stack" style="--stack-space: var(--space-s)">
+        <p class="eyebrow">Prijs</p>
+        <h2>{lidgeld.titel}</h2>
+        {alineas(lidgeld.tekst).map((a) => <p set:html={opmaak(a)} />)}
+      </div>
+      <div class="prijs">
+        <div class="prijs__kop">
+          <h3>Deelname één event</h3>
+          <p>Ideaal om eens kennis te maken met De Stamtafel.</p>
+          <div class="prijs__rij"><strong>{lidgeld.prijsEvent}</strong><a class="btn btn--primary" href="/events/">Deelnemen <Icon naam="pijl" /></a></div>
+        </div>
+        <h4>Wat kan je verwachten</h4>
+        <ul>{event.map(([t, ja]) => <li class:list={[{ nee: !ja }]}><Icon naam={ja ? 'ja' : 'nee'} /><span>{!ja && <span class="sr-only">Niet inbegrepen: </span>}{t}</span></li>)}</ul>
+      </div>
+      <div class="prijs">
+        <div class="prijs__kop prijs__kop--lid">
+          <h3>Word lid!</h3>
+          <p>Krijg een jaar lang toegang tot al onze ledenevents, en kortingen op speciale events.</p>
+          <div class="prijs__rij">
+            <span>{lidgeld.prijsLidOud && <del><span class="sr-only">Normaal </span>{lidgeld.prijsLidOud}</del>} <strong>{lidgeld.prijsLid}</strong></span>
+            <a class="btn btn--wit" href="#lid-worden">Lid worden <Icon naam="pijl" /></a>
+          </div>
+        </div>
+        <h4>Wat kan je verwachten</h4>
+        <ul>{lid.map((t) => <li><Icon naam="ja" /><span>{t}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section inschrijven" id="lid-worden">
+    <div class="container container--narrow">
+      <div class="kop">
+        <h2>Ik wil lid worden!</h2>
+        <p>Vul je gegevens in in onderstaand formulier om lid te worden. We sturen je een factuur om je lidgeld te voldoen.</p>
+      </div>
+      <Formulier type="lid" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="kop">
+        <p class="eyebrow">Tevreden gasten</p>
+        <h2>Hoor het eens van een ander</h2>
+        <p>Wat maakt een event van De Stamtafel zo interessant?</p>
+      </div>
+      <ul class="reviews">
+        {reviews.map((r) => <li><Icon naam="quote" maat="2rem" /><blockquote><p>“{r}”</p></blockquote></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <div class="strook">
+    {[foto1, foto2, foto3].map((f) => <Picture src={f} alt="Netwerkmoment tijdens een event van De Stamtafel in Essen" widths={[480, 800]} sizes="(max-width: 700px) 100vw, 34vw" formats={['avif', 'webp']} />)}
+  </div>
+
+  <section class="section" id="faq">
+    <div class="container faq">
+      <div class="stack" style="--stack-space: var(--space-s)">
+        <h2>Veelgestelde vragen</h2>
+        <p>Heb je vragen? Misschien vind je het antwoord wel hiernaast. En anders stuur je ons gerust een berichtje. ;-)</p>
+        <p><a class="btn btn--primary" href="/contact/">Contact opnemen</a></p>
+      </div>
+      <div class="faq__lijst">
+        {vragen.map((v) => <div><h3>{v.vraag}</h3><p set:html={opmaak(v.antwoord)} /></div>)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .troeven { list-style: none; padding: var(--space-s); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-s); background: var(--color-blauw-licht); border-radius: var(--radius-l); }
+  .troeven li { display: flex; align-items: center; gap: var(--space-s); background: var(--color-bg); border-radius: var(--radius-m); padding: var(--space-m) var(--space-s); }
+  .troeven :global(svg) { flex: none; }
+  .troeven h3 { font-size: var(--text-m); margin-bottom: 0.25rem; }
+  .troeven p { font-size: var(--text-s); line-height: 1.4; }
+  @media (max-width: 1000px) { .troeven { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .troeven { grid-template-columns: 1fr; } }
+
+  .prijzen-sectie { padding-top: 0; }
+  .prijzen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-m); align-items: start; }
+  .prijs { background: var(--color-blauw); border-radius: calc(var(--radius-m) + var(--space-s)); padding: var(--space-s); height: 100%; }
+  .prijs__kop { background: var(--color-bg); border-radius: var(--radius-m); padding: var(--space-m); display: grid; gap: var(--space-s); }
+  .prijs__kop--lid { background: var(--color-primary); color: var(--color-primary-contrast); }
+  .prijs__rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s); border-top: 1px solid var(--color-border); padding-top: var(--space-s); }
+  .prijs__rij strong { font-size: var(--text-xl); }
+  .prijs h4 { padding: var(--space-m) var(--space-s) var(--space-s); }
+  .prijs ul { list-style: none; padding: 0 var(--space-s) var(--space-s); display: grid; gap: var(--space-xs); }
+  .prijs li { display: flex; gap: 0.6em; align-items: flex-start; }
+  .prijs li :global(svg) { flex: none; margin-top: 0.2em; }
+  .prijs li.nee { color: var(--color-text-muted); }
+  @media (max-width: 1000px) { .prijzen { grid-template-columns: 1fr 1fr; } .prijzen > :first-child { grid-column: 1 / -1; } }
+  @media (max-width: 700px) { .prijzen { grid-template-columns: 1fr; } }
+
+  .inschrijven { background: var(--color-blauw-licht); }
+  .reviews { list-style: none; padding: var(--space-s); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); background: var(--color-blauw-licht); border-radius: var(--radius-l); }
+  .reviews li { background: var(--color-bg); border-radius: var(--radius-m); padding: var(--space-m); display: grid; gap: var(--space-s); align-content: start; }
+  .reviews blockquote { margin: 0; }
+  @media (max-width: 760px) { .reviews { grid-template-columns: 1fr; } }
+
+  .strook { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .strook :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  @media (max-width: 700px) { .strook { grid-template-columns: 1fr; } .strook :global(img) { aspect-ratio: 4 / 3; } }
+
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); align-items: start; }
+  .faq__lijst { display: grid; gap: var(--space-m); }
+  .faq__lijst h3 { margin-bottom: var(--space-xs); }
+  @media (max-width: 860px) { .faq { grid-template-columns: 1fr; } }
+</style>

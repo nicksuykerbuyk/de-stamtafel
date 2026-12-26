@@ -1,0 +1,82 @@
+# Pages CMS: wat Nick en Sofie zelf aanpassen op de-stamtafel.be.
+# Opslaan = commit op main = na enkele minuten online.
+# Komend/afgelopen gaat vanzelf op basis van de datum.
+
+media:
+  input: src/assets/events
+  output: ../../assets/events
+  extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    filename: '{primary}.md'
+    view:
+      fields: [title, datum, locatie]
+      primary: title
+      sort: [datum]
+      default:
+        sort: datum
+        order: desc
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - { name: datum, label: Datum, type: date, required: true }
+      - { name: locatie, label: Locatie (kort), description: "Bijvoorbeeld \"Essen\" of \"TBA\".", type: string, required: true }
+      - { name: adres, label: Adres, type: string, required: true }
+      - { name: prijsLeden, label: Prijs (groot), type: string, required: true, default: Gratis voor leden! }
+      - { name: prijsNietLeden, label: Prijs (tweede regel), type: string, default: €75 voor niet-leden }
+      - { name: kort, label: Korte tekst, description: Staat op de kaart en bovenaan de pagina., type: text, required: true }
+      - { name: foto, label: Foto, description: Liefst liggend en kleiner dan 2 MB., type: image, required: true }
+      - { name: fotoAlt, label: Wat staat er op de foto, description: Voor Google en slechtziende bezoekers., type: string, required: true }
+      - { name: aanmelden, label: Aanmeldformulier tonen, description: Verdwijnt vanzelf na de datum., type: boolean, default: true }
+      - { name: openbaar, label: Openbaar event, type: boolean, default: false }
+      - { name: galerij, label: "Foto's achteraf", type: image, list: true }
+      - { name: seoTitel, label: Titel voor Google, description: Mag leeg blijven., type: string }
+      - { name: seoOmschrijving, label: Omschrijving voor Google, description: Mag leeg blijven., type: text }
+      - { name: body, label: Tekst, type: rich-text }
+
+  - name: melding
+    label: Oranje balk bovenaan
+    type: file
+    path: src/data/melding.yml
+    fields:
+      - { name: tekst, label: Tekst, description: Leeg = geen balk., type: string }
+      - { name: knop, label: Tekst op de knop, type: string }
+      - { name: link, label: Link van de knop, type: string }
+      - { name: tot, label: Tonen tot en met, description: Daarna verdwijnt de balk vanzelf., type: date }
+
+  - name: lidgeld
+    label: Lidgeld en prijzen
+    type: file
+    path: src/data/lidgeld.yml
+    fields:
+      - { name: titel, label: Titel, type: string, required: true }
+      - { name: tekst, label: Tekst, description: "Laat een lege regel tussen twee alinea's.", type: text, required: true }
+      - { name: prijsEvent, label: Prijs één event, type: string, required: true }
+      - { name: prijsLid, label: Lidgeld, type: string, required: true }
+      - { name: prijsLidOud, label: Doorstreepte prijs, description: Leeg = geen korting tonen., type: string }
+
+  - name: reviews
+    label: Tevreden gasten
+    type: file
+    path: src/data/reviews.yml
+    fields:
+      - { name: reviews, label: Reacties, description: Zonder aanhalingstekens., type: text, list: true }
+
+  - name: faq
+    label: Veelgestelde vragen
+    type: file
+    path: src/data/faq.yml
+    fields:
+      - name: vragen
+        label: Vragen
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{vraag}'
+        fields:
+          - { name: vraag, label: Vraag, type: string, required: true }
+          - { name: antwoord, label: Antwoord, type: text, required: true }

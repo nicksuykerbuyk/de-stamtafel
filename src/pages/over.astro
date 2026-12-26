@@ -1,0 +1,50 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import sofieNick from '../assets/paginas/sofie-en-nick.jpg';
+import foto1 from '../assets/paginas/netwerkmoment-1.jpg';
+import foto2 from '../assets/paginas/netwerkmoment-2.jpg';
+const beeld = { widths: [480, 800, 1200], sizes: '(max-width: 860px) 100vw, 650px', formats: ['avif', 'webp'] as ('avif' | 'webp')[] };
+---
+
+<BaseLayout fullTitle="Over ons | De Stamtafel — netwerken in en rond Essen" description="Netwerken hoeft niet saai te zijn. Bij De Stamtafel combineren we plezier en gezelligheid met écht nuttige contacten voor ondernemers uit Essen en de Noorderkempen.">
+  <PageHero title="Over ons" image={sofieNick} positie="50% 30%">
+    <p>Netwerken: dat klinkt saai, serieus, en helemaal niks voor jou. Maar niet bij De Stamtafel!</p>
+    <p>Wij combineren plezier en gezelligheid met laagdrempelig netwerken.</p>
+    <a slot="knoppen" class="btn btn--primary" href="/lid-worden/#lid-worden">Ik wil lid worden</a>
+  </PageHero>
+
+  <div class="section container rijen">
+    <section class="rij">
+      <div class="stack rij__tekst">
+        <p class="eyebrow">Plezier &amp; gezelligheid</p>
+        <h2>Netwerken kan leuk zijn</h2>
+        <p>Klassieke netwerkmomenten voelen voor veel ondernemers eerder als een verplicht nummer dan als een inspirerende avond. En hoewel een etentje met een netwerkclub gezellig kan zijn, weegt de kost niet altijd op tegen wat het echt oplevert.</p>
+        <p>Bij De Stamtafel doen we het anders. Wij geloven in wat eigenlijk de norm zou moeten zijn: een leuke, gezellige avond op een unieke locatie, met boeiende sprekers en vooral boeiende gasten.</p>
+        <p>Want netwerken hoeft niet saai of pusherig te zijn. Bij De Stamtafel bouw je op een ontspannen manier aan een netwerk dat er wél toe doet.</p>
+      </div>
+      <Picture src={foto1} alt="Netwerkmoment tijdens een event van De Stamtafel in Essen" {...beeld} />
+    </section>
+    <section class="rij rij--om">
+      <div class="stack rij__tekst">
+        <p class="eyebrow">Laagdrempelig netwerken</p>
+        <h2>Netwerken moet ook nuttig zijn</h2>
+        <p>Hoe zorgen we er dan voor dat je in een ontspannen setting, met een hapje en een drankje, toch nog die nuttige contacten leert leggen? Het codewoord hier is <strong>laagdrempelig</strong>.</p>
+        <p>We vragen je niet om grote presentaties te geven of zoekvragen te stellen. Wel organiseren we iedere keer kleine activiteiten, waarbij je je medegasten op een leuke manier kan leren kennen.</p>
+        <p>Je bouwt aan een duurzaam netwerk, aan langdurige relaties. Door een breed netwerk uit te bouwen in verschillende sectoren, vind je sneller de juiste mensen wanneer je ze nodig hebt: een leverancier, een klant, of een interessante visie.</p>
+        <p>Dat is De Stamtafel: netwerken zoals het zou moeten zijn.</p>
+      </div>
+      <Picture src={foto2} alt="Gezellig netwerkmoment tijdens een event van De Stamtafel in Essen" {...beeld} />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .rijen { display: grid; gap: var(--space-section); }
+  .rij { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); align-items: center; }
+  .rij__tekst { --stack-space: var(--space-s); max-width: 38rem; }
+  .rij :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-m); }
+  .rij--om :global(picture) { order: -1; }
+  @media (max-width: 860px) { .rij { grid-template-columns: 1fr; } .rij--om :global(picture) { order: 0; } }
+</style>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import EventKaarten from '../components/EventKaarten.astro';
+import hero from '../assets/paginas/events-hero.jpg';
+---
+
+<BaseLayout fullTitle="Events | De Stamtafel — netwerkmomenten in de Noorderkempen" description="Bekijk de komende events van De Stamtafel: gezellige netwerkavonden op unieke locaties in en rond Essen, met boeiende sprekers en gasten.">
+  <PageHero title="Events" image={hero}>
+    <p>Bekijk hier al onze aankomende events. We proberen altijd vier tot zes events vooruit te plannen: zo hou je tijdig je agenda vrij en ontdek je ruim op voorhand wat je kan verwachten.</p>
+    <a slot="knoppen" class="btn btn--primary" href="/lid-worden/#lid-worden">Ik wil lid worden</a>
+  </PageHero>
+  <div class="section section--alt">
+    <section class="container">
+      <div class="kop">
+        <p class="eyebrow">EVENTS</p>
+        <h2>Komende evenementen</h2>
+        <p>Ontdek onderaan alle toekomstige events. Als lid van De Stamtafel dien je je enkel te registreren. Kom je graag langs maar ben je geen lid? Dan kan je éénmalige toegang aankopen. Onze ledenevents gaan altijd door op een donderdagavond.</p>
+      </div>
+      <EventKaarten soort="komend" />
+    </section>
+    <section class="container afgelopen">
+      <div class="kop">
+        <p class="eyebrow">EVENTS</p>
+        <h2>Afgelopen evenementen</h2>
+        <p>Deze events organiseerden we in het verleden. Bedankt om aanwezig te zijn!</p>
+      </div>
+      <EventKaarten soort="afgelopen" />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .afgelopen { margin-top: var(--space-section); }
+</style>

@@ -1,56 +1,53 @@
 /**
- * Vaste velden voor inhoud die zich herhaalt (vergelijkbaar met ACF-veldgroepen).
- * Enkel gebruiken waar het zinvol is: diensten, realisaties, blog, team…
- * Eenmalige pagina's (homepage, over ons) bouw je gewoon vrij in src/pages.
- *
- * Elk item = één markdownbestand in src/content/<collectie>/.
- * Bestanden die met _ beginnen worden genegeerd (handig voor drafts).
- * Ongebruikte collecties mag je per klant gewoon weghalen.
+ * Inhoud die via Pages CMS aangepast wordt (zie .pages.yml in de root).
+ * De schema's zijn streng: klopt er iets niet, dan mislukt de build en blijft de vorige versie online.
  */
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const diensten = defineCollection({
-  loader: glob({ base: './src/content/diensten', pattern: '**/[^_]*.md' }),
+const tekst = z.string().trim().min(1);
+/** Pages CMS bewaart een leeg veld soms als "" of null */
+const optioneel = z.string().trim().nullish().transform((v) => v || undefined);
+
+/** Komend of afgelopen volgt vanzelf uit de datum (zie src/lib/events.ts). */
+const events = defineCollection({
+  loader: glob({ base: './src/content/events', pattern: '**/[^_]*.md' }),
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      /** Korte intro voor overzichten en de meta description */
-      summary: z.string().max(170),
-      image: image().optional(),
-      imageAlt: z.string().optional(),
-      order: z.number().default(0),
-      seoTitle: z.string().optional(),
+      title: tekst,
+      datum: z.coerce.date(),
+      locatie: tekst,
+      adres: tekst,
+      prijsLeden: tekst,
+      prijsNietLeden: optioneel,
+      /** Korte tekst op de kaart; **vet** mag */
+      kort: tekst,
+      foto: image(),
+      fotoAlt: tekst,
+      /** Aanmeldformulier tonen (verdwijnt vanzelf na de datum) */
+      aanmelden: z.boolean().default(true),
+      openbaar: z.boolean().default(false),
+      galerij: z.array(image()).nullish(),
+      seoTitel: optioneel,
+      seoOmschrijving: optioneel,
     }),
 });
 
-const realisaties = defineCollection({
-  loader: glob({ base: './src/content/realisaties', pattern: '**/[^_]*.md' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      summary: z.string().max(170).optional(),
-      location: z.string().optional(),
-      date: z.coerce.date().optional(),
-      cover: image(),
-      coverAlt: z.string(),
-      gallery: z.array(z.object({ src: image(), alt: z.string() })).default([]),
-    }),
+const data = (pattern: string) => glob({ base: './src/data', pattern });
+
+const melding = defineCollection({
+  loader: data('melding.yml'),
+  schema: z.object({ tekst: optioneel, knop: optioneel, link: optioneel, tot: z.coerce.date().nullish() }),
+});
+const lidgeld = defineCollection({
+  loader: data('lidgeld.yml'),
+  schema: z.object({ titel: tekst, tekst, prijsEvent: tekst, prijsLid: tekst, prijsLidOud: optioneel }),
+});
+const reviews = defineCollection({ loader: data('reviews.yml'), schema: z.object({ reviews: z.array(tekst).min(1) }) });
+const faq = defineCollection({
+  loader: data('faq.yml'),
+  schema: z.object({ vragen: z.array(z.object({ vraag: tekst, antwoord: tekst })).min(1) }),
 });
 
-const blog = defineCollection({
-  loader: glob({ base: './src/content/blog', pattern: '**/[^_]*.md' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string().max(170),
-      date: z.coerce.date(),
-      updated: z.coerce.date().optional(),
-      cover: image().optional(),
-      coverAlt: z.string().optional(),
-      draft: z.boolean().default(false),
-    }),
-});
-
-export const collections = { diensten, realisaties, blog };
+export const collections = { events, melding, lidgeld, reviews, faq };

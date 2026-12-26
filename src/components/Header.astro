@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import logo from '../assets/paginas/logo.png';
 import { site } from '../site.config';
 
 const current = Astro.url.pathname;
@@ -7,8 +9,7 @@ const current = Astro.url.pathname;
 <header class="site-header">
   <div class="container site-header__inner">
     <a href="/" class="site-header__logo" aria-label={`${site.name} – naar de homepage`}>
-      <!-- Vervang door het logo van de klant: <img src="/logo.svg" alt="" width="160" height="40" /> -->
-      <span>{site.name}</span>
+      <Image src={logo} alt="" height={96} loading="eager" />
     </a>
 
     <button class="site-header__toggle" aria-expanded="false" aria-controls="site-nav">
@@ -49,16 +50,15 @@ const current = Astro.url.pathname;
   .site-header {
     position: sticky; top: 0; z-index: 50;
     background: var(--color-bg);
-    border-bottom: 1px solid var(--color-border);
   }
   .site-header__inner {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-m);
     min-height: var(--header-height);
   }
-  .site-header__logo { font-weight: 700; font-size: var(--text-l); text-decoration: none; color: var(--color-text); }
-  .site-nav { display: flex; align-items: center; gap: var(--space-m); }
-  .site-nav ul { display: flex; gap: var(--space-m); list-style: none; padding: 0; }
-  .site-nav ul a { color: var(--color-text); text-decoration: none; font-weight: 500; }
+  .site-header__logo img { height: 3rem; width: auto; }
+  .site-nav { flex: 1; display: flex; align-items: center; gap: var(--space-m); }
+  .site-nav ul { flex: 1; display: flex; justify-content: center; gap: var(--space-l); list-style: none; padding: 0; }
+  .site-nav ul a { color: var(--color-text); text-decoration: none; font-weight: 400; }
   .site-nav ul a:hover, .site-nav ul a[aria-current='page'] { color: var(--color-accent); }
 
   .site-header__toggle { display: none; background: none; border: 0; padding: 0.75rem; cursor: pointer; }
@@ -72,7 +72,7 @@ const current = Astro.url.pathname;
   [aria-expanded='true'] .site-header__burger::before { transform: translateY(7px) rotate(45deg); }
   [aria-expanded='true'] .site-header__burger::after { transform: translateY(-7px) rotate(-45deg); }
 
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .site-header__toggle { display: block; }
     .site-nav {
       display: none;
@@ -84,6 +84,6 @@ const current = Astro.url.pathname;
       box-shadow: var(--shadow-m);
     }
     .site-nav.is-open { display: flex; }
-    .site-nav ul { flex-direction: column; gap: var(--space-s); }
+    .site-nav ul { flex-direction: column; align-items: center; gap: var(--space-s); }
   }
 </style>

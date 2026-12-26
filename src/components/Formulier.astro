@@ -1,0 +1,112 @@
+---
+/**
+ * Eén component voor alle formulieren (contact, lid, event, nieuwsbrief); de velden staan in src/lib/formulieren.ts.
+ * Turnstile tegen spam, verzending via /api/contact. Werkt ook zonder JavaScript (dan volgt /bedankt).
+ */
+import { site } from '../site.config';
+import { formulieren, type FormulierType, type Veld } from '../lib/formulieren';
+
+interface Props { type: FormulierType; event?: string }
+const { type, event } = Astro.props;
+const def = formulieren[type];
+const velden: Veld[] = def.velden;
+const compact = type === 'nieuwsbrief';
+---
+
+<form class:list={['formulier', { 'formulier--compact': compact }]} method="post" action="/api/contact" data-gelukt={def.gelukt} novalidate>
+  <input type="hidden" name="formulier" value={type} />
+  <input type="hidden" name="page" value={Astro.url.pathname} />
+  {event && <input type="hidden" name="event" value={event} />}
+  <!-- Honeypot: onzichtbaar voor mensen, bots vullen het in -->
+  <div class="formulier__hp" aria-hidden="true"><label>Laat dit veld leeg <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+  {velden.map((v) =>
+    v.type === 'keuze' ? (
+      <fieldset>
+        <legend>{v.label}{v.verplicht && ' *'}</legend>
+        {v.opties.map((o) => <label class="formulier__keuze"><input type="radio" name={v.naam} value={o} required={v.verplicht} /> <span>{o}</span></label>)}
+      </fieldset>
+    ) : (
+      <label class="formulier__veld">
+        <span class:list={[{ 'sr-only': compact }]}>{v.label}{v.verplicht && ' *'}</span>
+        {v.type === 'textarea'
+          ? <textarea name={v.naam} rows="6" required={v.verplicht} maxlength="5000" placeholder={v.placeholder} />
+          : <input type={v.type} name={v.naam} required={v.verplicht} maxlength="200" placeholder={v.placeholder} autocomplete={v.autocomplete as 'on'} />}
+      </label>
+    ),
+  )}
+
+  {def.akkoord && (
+    <label class="formulier__keuze">
+      <input type="checkbox" name="privacy" value="ja" required />
+      <span>Ik ga akkoord met de <a href="/privacy/" target="_blank">privacyverklaring</a>. *</span>
+    </label>
+  )}
+
+  <button type="submit" class="btn btn--primary">{def.knop}</button>
+  {!def.akkoord && (
+    <p class="formulier__klein">
+      {compact ? 'Door je aan te melden voor de nieuwsbrief, ga je akkoord met de ' : 'We gebruiken je gegevens zoals beschreven in onze '}<a href="/privacy/">privacyverklaring</a>.
+    </p>
+  )}
+  <div class="cf-turnstile" data-sitekey={site.form.turnstileSiteKey} data-language="nl" data-size="flexible" data-appearance={compact ? 'interaction-only' : 'always'}></div>
+  <p class="formulier__status" role="status" aria-live="polite"></p>
+</form>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  document.querySelectorAll<HTMLFormElement>('.formulier').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.formulier__status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'formulier__status';
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      button.disabled = true;
+      status.textContent = 'Bezig met verzenden…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) throw new Error(data.error || 'Er ging iets mis.');
+        form.reset();
+        status.textContent = form.dataset.gelukt ?? 'Bedankt!';
+        status.classList.add('is-success');
+      } catch (err) {
+        status.textContent = (err as Error).message + ' Probeer het opnieuw of mail ons rechtstreeks.';
+        status.classList.add('is-error');
+      } finally {
+        button.disabled = false;
+        // @ts-expect-error turnstile is globaal geladen
+        window.turnstile?.reset(form.querySelector('.cf-turnstile'));
+      }
+    });
+  });
+</script>
+
+<style>
+  .formulier { display: grid; gap: var(--space-m); position: relative; }
+  .formulier__veld { display: grid; gap: var(--space-xs); font-weight: 600; }
+  .formulier__veld input, .formulier__veld textarea {
+    width: 100%; padding: 0.8em 1em; font-weight: 400;
+    background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-m);
+  }
+  .formulier__veld input:focus, .formulier__veld textarea:focus { outline: 2px solid var(--color-primary); border-color: transparent; }
+  .formulier ::placeholder { color: var(--color-text-muted); opacity: 0.8; }
+  fieldset { border: 0; padding: 0; display: grid; gap: var(--space-xs); }
+  legend { font-weight: 600; padding: 0; margin-bottom: var(--space-xs); }
+  .formulier__keuze { display: flex; align-items: flex-start; gap: 0.6em; }
+  .formulier__keuze input { flex: none; width: 1.1em; height: 1.1em; margin-top: 0.25em; accent-color: var(--color-primary); }
+  .formulier .btn { width: 100%; }
+  .formulier .btn:disabled { opacity: 0.6; cursor: wait; }
+  .formulier__klein { font-size: var(--text-s); }
+  .formulier__klein a { color: inherit; font-weight: 600; }
+  .formulier__status:empty { display: none; }
+  .formulier__status.is-success { color: var(--color-success); font-weight: 600; }
+  .formulier__status.is-error { color: var(--color-error); }
+  .formulier__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .formulier--compact { grid-template-columns: 1fr auto; gap: var(--space-xs); }
+  .formulier--compact > :global(*) { grid-column: 1 / -1; }
+  .formulier--compact > .formulier__veld { grid-column: 1; }
+  .formulier--compact > .btn { grid-column: 2; min-width: 11rem; }
+  @media (max-width: 600px) { .formulier--compact > .formulier__veld, .formulier--compact > .btn { grid-column: 1 / -1; } }
+</style>

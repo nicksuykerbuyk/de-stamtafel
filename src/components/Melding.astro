@@ -1,0 +1,24 @@
+---
+/** Oranje balk bovenaan: src/data/melding.yml (Pages CMS). Verdwijnt vanzelf na "tot". */
+import { getEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { isoDatum, isVoorbij } from '../lib/events';
+
+const { tekst, knop, link, tot } = (await getEntry('melding', 'melding'))!.data;
+---
+
+{tekst && !(tot && isVoorbij(tot)) && (
+  <div class="melding" data-tot={tot ? isoDatum(tot) : undefined}>
+    <div class="container melding__binnen">
+      <p>{tekst}</p>
+      {link && <a class="btn melding__knop" href={link} target="_blank" rel="noopener">{knop ?? 'Meer info'} <Icon naam="extern" /></a>}
+    </div>
+  </div>
+)}
+
+<style>
+  .melding { background: var(--color-primary); color: var(--color-primary-contrast); font-weight: 600; padding-block: var(--space-s); }
+  .melding__binnen { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-xs) var(--space-m); text-align: center; }
+  .melding__knop { background: var(--color-bg); color: var(--color-primary); font-weight: 700; }
+  .melding__knop:hover { color: var(--color-text); }
+</style>

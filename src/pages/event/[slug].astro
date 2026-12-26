@@ -1,0 +1,104 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Formulier from '../../components/Formulier.astro';
+import Gallery from '../../components/Gallery.astro';
+import Icon from '../../components/Icon.astro';
+import { alleEvents, isoDatum, isVoorbij, toonDatum, type Event } from '../../lib/events';
+import { kaal, opmaak } from '../../lib/tekst';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  return (await alleEvents()).map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+const { event } = Astro.props as { event: Event };
+const { data } = event;
+const { Content } = await render(event);
+const iso = isoDatum(data.datum);
+const aanmelden = data.aanmelden && !isVoorbij(data.datum);
+const foto = new URL(data.foto.src, site.url).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BusinessEvent',
+  name: data.title,
+  description: kaal(data.kort),
+  startDate: iso,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: data.locatie, address: data.adres },
+  image: foto,
+  organizer: { '@type': 'Organization', name: site.name, url: site.url },
+  url: new URL(Astro.url.pathname, site.url).href,
+};
+---
+
+<BaseLayout fullTitle={data.seoTitel ?? `${data.title} | ${site.name}`} description={data.seoOmschrijving ?? kaal(data.kort)} schema={schema}>
+  <PageHero title={data.title} image={data.foto}>
+    <p set:html={opmaak(data.kort)} />
+    {aanmelden && <a slot="knoppen" class="btn btn--primary" href="#register" data-tot={iso}>Deelnemen</a>}
+  </PageHero>
+
+  {data.galerij && data.galerij.length > 0 && (
+    <section class="section fotos">
+      <div class="container">
+        <h2 class="kop">Bekijk foto's van<br />{data.title}.</h2>
+        <Gallery images={data.galerij.map((src, i) => ({ src, alt: `Foto ${i + 1} van ${data.title}` }))} />
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container event">
+      <div>
+        <p class="event__plek">{data.locatie}</p>
+        <h2 class="event__titel">{data.title}</h2>
+        <div class="prose"><Content /></div>
+        <div class="event__adres">
+          <h3>Adres</h3>
+          <p>{data.adres}</p>
+        </div>
+      </div>
+      <aside class="event__zij" aria-label="Praktisch">
+        <dl class="vak">
+          <dt>Datum</dt><dd><time datetime={iso}>{toonDatum(data.datum)}</time></dd>
+          <dt>Locatie</dt><dd>{data.locatie}</dd>
+        </dl>
+        <div class="vak">
+          <p>Prijs</p>
+          <p class="vak__prijs"><Icon naam="prijs" /> {data.prijsLeden}</p>
+          {data.prijsNietLeden && <p class="vak__prijs vak__prijs--klein"><Icon naam="prijs" /> {data.prijsNietLeden}</p>}
+          {aanmelden && <a class="vak__link" href="#register" data-tot={iso}>Registreer nu <Icon naam="pijl" /></a>}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {aanmelden && (
+    <section class="section aanmelden" id="register" data-tot={iso}>
+      <div class="container container--narrow">
+        <h2 class="kop">Meld je aan voor<br />{data.title}.</h2>
+        <Formulier type="event" event={data.title} />
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .fotos { background: var(--color-groen); }
+  .event { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-m) var(--space-l); align-items: start; }
+  .event__plek { display: inline-block; background: var(--color-blauw); padding: 0.5em 0.9em; border-radius: var(--radius-s); margin-bottom: var(--space-m); }
+  .event__titel { font-size: var(--text-hero); margin-bottom: var(--space-m); }
+  .event__adres { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid var(--color-border); }
+  .event__adres h3 { margin-bottom: var(--space-xs); }
+  .event__zij { display: grid; gap: var(--space-m); }
+  .vak { background: var(--color-creme); border: 1px solid var(--color-border); border-radius: var(--radius-m); padding: var(--space-m); display: grid; gap: var(--space-xs); }
+  .vak dd { margin: 0; font-weight: 700; font-size: var(--text-l); }
+  .vak__prijs { display: flex; align-items: center; gap: 0.5em; font-weight: 700; font-size: var(--text-l); line-height: 1.2; }
+  .vak__prijs :global(svg) { flex: none; }
+  .vak__prijs--klein { font-size: var(--text-m); font-weight: 500; }
+  .vak__link { display: inline-flex; align-items: center; gap: 0.6em; color: inherit; text-decoration: none; justify-self: start; }
+  .vak__link :global(svg) { color: var(--color-primary); }
+  .aanmelden { background: var(--color-blauw-licht); }
+  @media (max-width: 860px) { .event { grid-template-columns: 1fr; } .event__zij { grid-row: 1; } }
+</style>

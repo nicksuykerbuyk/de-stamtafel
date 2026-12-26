@@ -3,9 +3,10 @@
  * 1. verzendlimiet per IP-adres (Cloudflare Rate Limiting)
  * 2. honeypot + verplichte velden controleren
  * 3. Turnstile-token controleren bij Cloudflare
- * 4. mail versturen via SMTP of Brevo (zie src/lib/mail.ts)
+ * 4. mail versturen via SMTP, Brevo of Formspark (zie src/lib/mail.ts)
  *
- * De gegevens worden nergens opgeslagen: ze gaan alleen door naar de mailbox.
+ * Welke velden er zijn, staat in src/lib/formulieren.ts. De site zelf slaat niets op;
+ * bij Formspark blijven inzendingen ook in het dashboard daar staan.
  *
  * Geheimen (in Cloudflare als Secret, nooit in de code):
  *   TURNSTILE_SECRET_KEY + SMTP_PASSWORD of BREVO_API_KEY
@@ -13,6 +14,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { site } from '../../site.config';
+import { formulieren, type FormulierType } from '../../lib/formulieren';
 import { sendMail, MailConfigError, type MailSecrets } from '../../lib/mail';
 
 export const prerender = false;
@@ -50,17 +52,26 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   // Bot vulde de honeypot in: doe alsof het gelukt is
   if (get('website')) return ok();
 
-  const name = get('name').slice(0, 120);
-  const email = get('email').slice(0, 200);
-  const phone = get('phone').slice(0, 40);
-  const message = get('message').slice(0, 5000);
-  const subject = get('subject').slice(0, 150).replace(/[\r\n]/g, ' ') || 'Nieuwe aanvraag via de website';
+  const type = get('formulier') as FormulierType;
+  if (!Object.hasOwn(formulieren, type)) return fail('Ongeldige aanvraag.');
+  const def = formulieren[type];
   const page = get('page').slice(0, 200);
 
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return fail('Vul je naam, een geldig e-mailadres en je bericht in.');
+  const velden: Record<string, string> = {};
+  for (const veld of def.velden) {
+    const waarde = get(veld.naam).slice(0, veld.type === 'textarea' ? 5000 : 200);
+    if (veld.verplicht && !waarde) return fail(`Vul het veld "${veld.label}" in.`);
+    if (veld.type === 'keuze' && waarde && !veld.opties.includes(waarde)) return fail('Ongeldige aanvraag.');
+    if (waarde) velden[veld.label] = waarde;
   }
-  if (get('privacy') !== 'ja') return fail('Gelieve akkoord te gaan met de privacyverklaring.');
+  const email = get('email').slice(0, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Vul een geldig e-mailadres in.');
+  if (def.akkoord && get('privacy') !== 'ja') return fail('Gelieve akkoord te gaan met de privacyverklaring.');
+
+  const event = get('event').slice(0, 150).replace(/[\r\n]/g, ' ');
+  if (type === 'event' && event) velden.Event = event;
+  const name = get('name').slice(0, 120).replace(/[\r\n]/g, ' ');
+  const subject = [def.onderwerp, event, name].filter(Boolean).join(' – ');
 
   // Turnstile
   if (!vars.TURNSTILE_SECRET_KEY) return fail('Het formulier is nog niet volledig ingesteld.', 500);
@@ -76,31 +87,17 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     .catch(() => ({ success: false }));
   if (!verify.success) return fail('De spamcontrole is mislukt.');
 
-  const rows: [string, string][] = [
-    ['Naam', name],
-    ['E-mail', email],
-    ...(phone ? ([['Telefoon', phone]] as [string, string][]) : []),
-    ['Pagina', page],
-  ];
+  const rows = Object.entries({ ...velden, Pagina: page });
   const html = `
     <h2>${escape(subject)}</h2>
     <table cellpadding="6" style="border-collapse:collapse">
-      ${rows.map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${escape(v)}</td></tr>`).join('')}
-    </table>
-    <p><strong>Bericht</strong></p>
-    <p>${escape(message).replace(/\n/g, '<br>')}</p>`;
-  const text = `${subject}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nBericht:\n${message}`;
+      ${rows.map(([k, v]) => `<tr><td valign="top"><strong>${escape(k)}</strong></td><td>${escape(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}
+    </table>`;
+  const text = `${subject}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}`;
 
   try {
-    await sendMail(
-      {
-        subject: `${subject} – ${name.replace(/[\r\n]/g, ' ')}`,
-        html,
-        text,
-        replyTo: { email, name: name.replace(/[\r\n]/g, ' ') },
-      },
-      vars,
-    );
+    // 'email' in kleine letters: daarmee kan Formspark het antwoordadres instellen
+    await sendMail({ subject, html, text, replyTo: { email, name: name || email }, velden: { ...Object.fromEntries(rows), email } }, vars);
   } catch (err) {
     console.error('Mailfout', site.form.provider, err);
     if (err instanceof MailConfigError) return fail('Het formulier is nog niet volledig ingesteld.', 500);
