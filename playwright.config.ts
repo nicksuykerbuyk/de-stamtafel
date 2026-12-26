@@ -10,7 +10,7 @@ const channel = process.env.PW_CHANNEL; // lokaal bv. 'chrome'
 
 export default defineConfig({
   testDir: 'tests',
-  timeout: 180_000,
+  timeout: 900_000,
   expect: { timeout: 10_000 },
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 1,

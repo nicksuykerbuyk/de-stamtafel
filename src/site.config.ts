@@ -8,7 +8,7 @@ export const site = {
   /** workers.dev-adres van de Worker; de automatische klikronde test hier zolang de site niet live is */
   previewUrl: 'https://de-stamtafel.nick-c6f.workers.dev',
   /** false = proefversie: alle pagina's op noindex. Bij de livegang op true zetten. */
-  live: false as boolean,
+  live: true as boolean,
   name: 'De Stamtafel',
   /** Standaard SEO-omschrijving, per pagina te overschrijven */
   description: 'Bij De Stamtafel pakken we netwerken anders aan! Geen stijve bedoeling of verplichte aanwezigheden. Wel gezellig en laagdrempelig.',
