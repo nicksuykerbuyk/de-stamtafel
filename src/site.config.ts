@@ -64,7 +64,7 @@ export const site = {
      * - algemeen: contact, lid worden en nieuwsbrief
      * - events:   aanmelden voor een event; in Formspark met automatisch antwoord (Autoresponder)
      */
-    formspark: { algemeen: '', events: '' },
+    formspark: { algemeen: '08PqYf5CN', events: '7u5PbjFf5' },
     /**
      * Afzender. Bij smtp: het adres van de mailbox zelf (anders faalt SPF/DKIM).
      * Bij brevo: een geverifieerde afzender in Brevo.
