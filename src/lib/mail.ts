@@ -56,17 +56,7 @@ export async function sendMail(mail: Mail, secrets: MailSecrets): Promise<void> 
       method: 'POST',
       // Formspark controleert de toegelaten domeinen aan de hand van Origin
       headers: { 'content-type': 'application/json', accept: 'application/json', origin: site.url },
-      body: JSON.stringify({
-        ...mail.velden,
-        _language: 'nl',
-        _email: {
-          subject: mail.subject,
-          from: site.name,
-          replyto: mail.replyTo.email,
-          // Geen titel met Formspark-logo, geen knop naar het dashboard en geen voettekst ('false' als tekst, zoals in hun documentatie)
-          template: { title: 'false', button: 'false', footer: 'false' },
-        },
-      }),
+      body: JSON.stringify({ ...mail.velden, _language: 'nl', _email: { subject: mail.subject, from: site.name } }),
     });
     if (!res.ok) throw new Error(`Formspark ${res.status}: ${await res.text()}`);
     return;
