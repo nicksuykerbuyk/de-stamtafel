@@ -97,7 +97,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 
   try {
     // 'email' in kleine letters: daarmee kan Formspark het antwoordadres instellen
-    await sendMail({ subject, html, text, replyTo: { email, name: name || email }, velden: { ...Object.fromEntries(rows), email } }, vars);
+    await sendMail({ subject, html, text, replyTo: { email, name: name || email }, velden: { ...Object.fromEntries(rows), email }, formspark: type === 'event' ? 'events' : 'algemeen' }, vars);
   } catch (err) {
     console.error('Mailfout', site.form.provider, err);
     if (err instanceof MailConfigError) return fail('Het formulier is nog niet volledig ingesteld.', 500);

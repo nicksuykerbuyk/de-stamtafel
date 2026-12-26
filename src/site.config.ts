@@ -59,8 +59,12 @@ export const site = {
      *   De ontvangers stel je in Formspark zelf in ('to' en 'from' worden dan niet gebruikt).
      */
     provider: 'formspark' as 'smtp' | 'brevo' | 'formspark',
-    /** Formulier-ID uit Formspark (niet geheim). Zolang dit leeg is, kan het formulier niet verzenden. */
-    formsparkId: '',
+    /**
+     * Formulier-ID's uit Formspark (niet geheim). Zolang een ID leeg is, kan dat formulier niet verzenden.
+     * - algemeen: contact, lid worden en nieuwsbrief
+     * - events:   aanmelden voor een event; in Formspark met automatisch antwoord (Autoresponder)
+     */
+    formspark: { algemeen: '', events: '' },
     /**
      * Afzender. Bij smtp: het adres van de mailbox zelf (anders faalt SPF/DKIM).
      * Bij brevo: een geverifieerde afzender in Brevo.

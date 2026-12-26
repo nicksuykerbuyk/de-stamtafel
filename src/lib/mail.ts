@@ -12,6 +12,8 @@ export type Mail = {
   replyTo: { email: string; name: string };
   /** Ingevulde velden, voor diensten die zelf de mail opmaken (Formspark) */
   velden: Record<string, string>;
+  /** Welk Formspark-formulier (site.form.formspark) */
+  formspark: keyof typeof site.form.formspark;
 };
 
 export type MailSecrets = { SMTP_PASSWORD?: string; BREVO_API_KEY?: string };
@@ -48,12 +50,13 @@ export async function sendMail(mail: Mail, secrets: MailSecrets): Promise<void> 
   }
 
   if (form.provider === 'formspark') {
-    if (!form.formsparkId) throw new MailConfigError('formsparkId ontbreekt in site.config.ts');
-    const res = await fetch(`https://submit-form.com/${form.formsparkId}`, {
+    const id = form.formspark[mail.formspark];
+    if (!id) throw new MailConfigError(`Formspark-ID '${mail.formspark}' ontbreekt in site.config.ts`);
+    const res = await fetch(`https://submit-form.com/${id}`, {
       method: 'POST',
       // Formspark controleert de toegelaten domeinen aan de hand van Origin
       headers: { 'content-type': 'application/json', accept: 'application/json', origin: site.url },
-      body: JSON.stringify({ ...mail.velden, _email: { subject: mail.subject, from: site.name } }),
+      body: JSON.stringify({ ...mail.velden, _language: 'nl', _email: { subject: mail.subject, from: site.name } }),
     });
     if (!res.ok) throw new Error(`Formspark ${res.status}: ${await res.text()}`);
     return;
